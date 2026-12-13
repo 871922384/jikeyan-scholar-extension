@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install (no dependencies, validates lockfile-free setup)
+        run: npm install --no-audit --no-fund --ignore-scripts --no-package-lock
+
+      - name: Test
+        run: npm test
+
+      - name: Generate icons
+        run: npm run icons
+
+      - name: Build store archives
+        run: npm run build
+
+      - name: Verify archives
+        run: |
+          ls -lh dist
+          for archive in dist/*.zip; do unzip -t "$archive"; done

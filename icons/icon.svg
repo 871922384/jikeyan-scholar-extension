@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Jikeyan Scholar">
+  <title>Jikeyan Scholar</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d9488"/>
+      <stop offset="1" stop-color="#114a80"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef6f4"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#tile)"/>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="27" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g>
+    <path d="M64 54 L27 43 L27 85 L64 96 Z" fill="url(#page)"/>
+    <path d="M64 54 L101 43 L101 85 L64 96 Z" fill="url(#page)"/>
+    <g stroke="#0d9488" stroke-opacity="0.55" stroke-width="2.6" stroke-linecap="round">
+      <path d="M32 60 L56 67"/>
+      <path d="M32 70 L56 77"/>
+      <path d="M32 80 L56 87"/>
+      <path d="M72 67 L96 60"/>
+      <path d="M72 77 L96 70"/>
+      <path d="M72 87 L96 80"/>
+    </g>
+  </g>
+
+  <path d="M96 22 L98.4 30.6 L107 33 L98.4 35.4 L96 44 L93.6 35.4 L85 33 L93.6 30.6 Z" fill="#fde68a"/>
+  <circle cx="96" cy="33" r="2.4" fill="#ffffff" fill-opacity="0.92"/>
+</svg>

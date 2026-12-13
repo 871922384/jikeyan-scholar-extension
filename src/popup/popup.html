@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jikeyan Scholar</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-icon" src="../../icons/icon-32.png" alt="" width="30" height="30" />
+        <div class="brand-text">
+          <h1>Jikeyan Scholar</h1>
+          <p data-i18n="tagline">Free OA papers · citations · workbench</p>
+        </div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <button type="button" data-lang="zh">中文</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card paper-card" aria-live="polite">
+        <div class="card-top">
+          <span id="source-badge" class="badge" hidden></span>
+          <span id="status" class="status"></span>
+        </div>
+        <h2 id="paper-title" class="paper-title" data-i18n="detecting">Detecting this page…</h2>
+        <p id="paper-meta" class="paper-meta" hidden></p>
+        <div id="id-chips" class="chips"></div>
+
+        <p id="empty-hint" class="empty-hint" hidden data-i18n="emptyHint">
+          No paper identifier found on this tab. Paste a DOI, PMID, or NCT ID below.
+        </p>
+
+        <button type="button" id="manual-toggle" class="link-btn" data-i18n="manualToggle">
+          Not an article page? Enter an identifier manually
+        </button>
+        <form id="manual-form" class="manual" hidden>
+          <input
+            id="manual-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            data-i18n-placeholder="manualPlaceholder"
+            placeholder="10.1056/NEJMoa2034577 · 33301246 · NCT04368728"
+            aria-label="DOI, PMID or NCT ID"
+          />
+          <button type="submit" class="btn small" data-i18n="manualApply">Use ID</button>
+        </form>
+      </section>
+
+      <section class="actions">
+        <button type="button" id="save-btn" class="btn primary">
+          <span class="btn-icon">📌</span><span data-i18n="saveAction">Save to Workbench</span>
+        </button>
+        <button type="button" id="oa-btn" class="btn secondary">
+          <span class="btn-icon">🔍</span><span data-i18n="oaAction">Find legal OA full text</span>
+        </button>
+      </section>
+
+      <section id="oa-panel" class="card oa-panel" hidden>
+        <div class="card-top">
+          <h3 data-i18n="oaHeading">Open-access full text</h3>
+          <span id="oa-spinner" class="spinner" hidden></span>
+        </div>
+        <p id="oa-note" class="muted"></p>
+        <ul id="oa-list" class="oa-list"></ul>
+      </section>
+
+      <section class="card cite-card">
+        <div class="card-top">
+          <h3 data-i18n="citeHeading">Copy citation</h3>
+          <span id="cite-status" class="status"></span>
+        </div>
+        <div id="format-row" class="segmented" role="group" aria-label="Citation style"></div>
+        <pre id="citation-preview" class="citation-preview" tabindex="0"></pre>
+        <button type="button" id="copy-btn" class="btn ghost">
+          <span class="btn-icon">📋</span><span data-i18n="copyAction">Copy citation</span>
+        </button>
+      </section>
+
+      <section class="card">
+        <h3 data-i18n="toolsHeading">Clinical research tools</h3>
+        <div id="tools-grid" class="tools-grid"></div>
+      </section>
+
+      <details class="card settings">
+        <summary data-i18n="settingsTitle">Local academic settings</summary>
+        <p class="muted small" data-i18n="settingsHint">
+          Optional. Stored only in this browser — never sent to Jikeyan servers.
+        </p>
+        <label class="field">
+          <span data-i18n="openalexKeyLabel">OpenAlex API key (optional)</span>
+          <input id="openalex-key" type="text" autocomplete="off" spellcheck="false" placeholder="oa_…" />
+        </label>
+        <label class="field">
+          <span data-i18n="unpaywallEmailLabel">Unpaywall email (optional)</span>
+          <input id="unpaywall-email" type="email" autocomplete="off" spellcheck="false" placeholder="you@university.edu" />
+        </label>
+        <button type="button" id="save-settings" class="btn small" data-i18n="saveSettings">Save settings</button>
+        <p id="settings-status" class="status"></p>
+        <p class="muted small" data-i18n="apiNote">
+          OA lookup accesses public APIs directly from your browser. No research data or browsing history is collected.
+        </p>
+      </details>
+    </main>
+
+    <footer class="app-footer">
+      <a id="privacy-link" href="https://global.jikeyan.cn/privacy/jiyan-journal-companion/" target="_blank" rel="noopener" data-i18n="privacy">Privacy</a>
+      <span class="dot">·</span>
+      <a id="support-link" href="https://global.jikeyan.cn/jiyan-journal-companion/support/" target="_blank" rel="noopener" data-i18n="support">Support</a>
+      <span class="dot">·</span>
+      <span class="version">v1.0.0</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "jikeyan-scholar-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jikeyan Scholar \u2014 free OA paper lookup, citation copy and workbench companion. Privacy-first Manifest V3 extension for Chrome, Edge and Firefox.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "build": "node scripts/build-zips.mjs",
+    "verify": "npm test && npm run build"
+  },
+  "files": [
+    "manifest.json",
+    "manifest.firefox.json",
+    "src",
+    "icons"
+  ]
+}

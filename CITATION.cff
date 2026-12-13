@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Jikeyan Scholar in your research, please cite it as below."
+title: "Jikeyan Scholar — Free OA Paper, Citation & Workbench Companion"
+abstract: "A privacy-first Manifest V3 browser extension that detects paper identifiers, finds legal open-access full text, and copies Vancouver, APA 7, GB/T 7714, BibTeX, or RIS citations."
+type: software
+version: 1.0.0
+date-released: 2026-12-13
+license: MIT
+repository-code: "https://github.com/871922384/jikeyan-scholar-extension"
+url: "https://global.jikeyan.cn/jiyan-journal-companion/"
+keywords:
+  - open access
+  - citation
+  - literature search
+  - browser extension
+  - research tools
+authors:
+  - name: "Jikeyan Scholar contributors"
+    website: "https://global.jikeyan.cn/"
