@@ -15,7 +15,15 @@ import {
   normalizeDoi
 } from '../src/lib/extractor.js';
 import { CITATION_STYLES, formatCitation, pagesOf, parseAuthor } from '../src/lib/citation.js';
-import { buildToolsUrl, buildWorkbenchUrl, CLINICAL_TOOLS } from '../src/lib/links.js';
+import {
+  buildReadingCardUrl,
+  buildToolsUrl,
+  buildWorkbenchUrl,
+  CLINICAL_TOOLS,
+  JIYUE_INFO_URL,
+  MCP_RESEARCH_ACTIONS,
+  researchActionUrl
+} from '../src/lib/links.js';
 import { normalizeLicense } from '../src/lib/api.js';
 import { buildAll, createZip, readZipEntries } from '../scripts/build-zips.mjs';
 
@@ -344,6 +352,57 @@ test('links: exposes eight clinical tools with locale-aware URLs', () => {
   assert.ok(CLINICAL_TOOLS.every((tool) => tool.id && tool.en && tool.zh));
 });
 
+test('links: builds an English reading-card URL with clean fields', () => {
+  const url = buildReadingCardUrl(META, 'en');
+  assert.equal(
+    url,
+    'https://global.jikeyan.cn/en/tools/paper-reading-card/?doi=10.1000%2Fjt.2023.001&title=Trial%20of%20Things&journal=Journal%20of%20Tests&year=2023&url=https%3A%2F%2Fexample.org%2Farticle'
+  );
+});
+
+test('links: builds a Chinese reading-card URL without a locale prefix', () => {
+  const url = buildReadingCardUrl(META, 'zh');
+  assert.ok(url.startsWith('https://global.jikeyan.cn/tools/paper-reading-card/?'));
+  assert.ok(url.includes('title=Trial%20of%20Things'));
+});
+
+test('links: reading card encodes values and omits empty fields', () => {
+  const url = buildReadingCardUrl(
+    { title: 'A & B', doi: '', pmid: '', journal: '', year: '', url: undefined },
+    'en'
+  );
+  assert.equal(url, 'https://global.jikeyan.cn/en/tools/paper-reading-card/?title=A%20%26%20B');
+  assert.equal(
+    buildReadingCardUrl({}, 'en'),
+    'https://global.jikeyan.cn/en/tools/paper-reading-card/'
+  );
+});
+
+test('links: JiYue info URL is the stable English app page', () => {
+  assert.equal(JIYUE_INFO_URL, 'https://global.jikeyan.cn/en/jiyue/');
+});
+
+test('links: exposes exactly 37 unique MCP-backed research actions', () => {
+  assert.equal(MCP_RESEARCH_ACTIONS.length, 37);
+  const ids = new Set(MCP_RESEARCH_ACTIONS.map((action) => action.id));
+  assert.equal(ids.size, 37, 'action ids must be unique');
+  for (const action of MCP_RESEARCH_ACTIONS) {
+    assert.ok(action.id && action.mcp && action.en && action.zh, action.id);
+    assert.ok(['read-only', 'local'].includes(action.scope), `${action.id} scope`);
+    assert.ok(action.target, `${action.id} target`);
+    const url = researchActionUrl(action, 'zh');
+    assert.ok(url.startsWith('https://global.jikeyan.cn/'), `${action.id} -> ${url}`);
+  }
+});
+
+test('links: research actions resolve to workbench, JiYue and tool pages', () => {
+  assert.equal(researchActionUrl('workbench', 'en'), 'https://global.jikeyan.cn/en/workbench/');
+  assert.equal(researchActionUrl('workbench', 'zh'), 'https://global.jikeyan.cn/workbench/');
+  assert.equal(researchActionUrl('jiyue', 'zh'), JIYUE_INFO_URL);
+  assert.equal(researchActionUrl('rob-2', 'en'), 'https://global.jikeyan.cn/en/tools/rob-2/');
+  assert.equal(researchActionUrl('paper-reading-card', 'zh'), 'https://global.jikeyan.cn/tools/paper-reading-card/');
+});
+
 test('api: normalises licence strings for display', () => {
   assert.equal(normalizeLicense('cc-by'), 'CC BY');
   assert.equal(normalizeLicense('cc-by-nc-nd'), 'CC BY-NC-ND');
@@ -556,4 +615,66 @@ test('compliance: README documents every permission and store URL', () => {
   assert.ok(readme.includes('activeTab'));
   assert.ok(readme.includes('storage'));
   assert.ok(readme.includes('global.jikeyan.cn/privacy/jiyan-journal-companion/'));
+});
+
+test('ui: exposes the reading-card handoff and 37-action directory in both languages', () => {
+  const html = read('src/popup/popup.html');
+  const js = read('src/popup/popup.js');
+  assert.ok(html.includes('id="reading-card-btn"'));
+  assert.ok(html.includes('id="mcp-list"'));
+  assert.ok(html.includes('href="https://global.jikeyan.cn/en/jiyue/"'));
+  assert.ok(js.includes("readingCardAction: 'Reading card → JiYue'"));
+  assert.ok(js.includes("readingCardAction: '阅读卡 → 极阅 iPhone'"));
+  assert.equal((js.match(/readingCardAction:/g) || []).length, 2);
+  assert.ok(js.includes('MCP_RESEARCH_ACTIONS'));
+  assert.ok(js.includes('buildReadingCardUrl'));
+  assert.ok(js.includes('JIYUE_INFO_URL'));
+});
+
+test('compliance: no telemetry, analytics or remote code anywhere in src', () => {
+  const banned = [
+    'google-analytics',
+    'googletagmanager',
+    'gtag(',
+    'mixpanel',
+    'amplitude',
+    'posthog',
+    'hotjar',
+    'segment.io',
+    'sentry.io',
+    'doubleclick',
+    'beacon.min.js'
+  ];
+  for (const file of sourceFiles()) {
+    const text = fs.readFileSync(file, 'utf8').toLowerCase();
+    for (const term of banned) {
+      assert.ok(!text.includes(term), `${path.relative(ROOT, file)} contains "${term}"`);
+    }
+    if (!file.endsWith('.js')) continue;
+    // Every import must be a local file: no remote module or CDN imports.
+    for (const match of text.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+      assert.ok(match[1].startsWith('.'), `${path.relative(ROOT, file)} imports ${match[1]}`);
+    }
+  }
+  const popup = read('src/popup/popup.js');
+  assert.ok(!/navigator\.sendBeacon/.test(popup));
+  assert.ok(!/XMLHttpRequest/.test(popup));
+  assert.ok(!/eval\s*\(/.test(popup));
+  assert.ok(!/new Function/.test(popup));
+  assert.equal(chromeManifest.externally_connectable, undefined);
+  assert.equal(chromeManifest.background, undefined);
+  assert.equal(chromeManifest.content_scripts, undefined);
+});
+
+test('compliance: README frames JiYue as a separate app without bundled or partner claims', () => {
+  const readme = read('README.md');
+  const lower = readme.toLowerCase();
+  assert.ok(lower.includes('separate native iphone app'));
+  assert.ok(lower.includes('not bundled'));
+  assert.ok(readme.includes('独立的 iPhone 原生应用'));
+  assert.ok(readme.includes('不随极阅打包'));
+  assert.ok(!lower.includes('zotero'));
+  assert.ok(!lower.includes('bundled with jiyue'));
+  assert.ok(!lower.includes('impact factor'));
+  assert.ok(!lower.includes('journal citation reports'));
 });

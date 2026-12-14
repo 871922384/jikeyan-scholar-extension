@@ -8,7 +8,17 @@
 
 import { extractIdentifiers, normalizeDoi } from '../lib/extractor.js';
 import { formatCitation, CITATION_STYLES } from '../lib/citation.js';
-import { buildWorkbenchUrl, clinicalToolUrl, CLINICAL_TOOLS, PRIVACY_URL, SUPPORT_URL } from '../lib/links.js';
+import {
+  buildReadingCardUrl,
+  buildWorkbenchUrl,
+  clinicalToolUrl,
+  CLINICAL_TOOLS,
+  JIYUE_INFO_URL,
+  MCP_RESEARCH_ACTIONS,
+  PRIVACY_URL,
+  researchActionUrl,
+  SUPPORT_URL
+} from '../lib/links.js';
 import { API_ORIGINS, lookupOpenAccess, crossrefLookup, europePmcLookup, normalizeLicense } from '../lib/api.js';
 
 const ext = globalThis.browser ?? globalThis.chrome;
@@ -24,6 +34,14 @@ const I18N = {
     manualApply: 'Use ID',
     saveAction: 'Save to Workbench',
     oaAction: 'Find legal OA full text',
+    readingCardAction: 'Reading card → JiYue',
+    readingCardHint: 'One step: open the reading card, then import it in JiYue for iPhone (iOS 18+).',
+    jiyueInfo: 'About JiYue',
+    mcpHeading: 'MCP-backed research actions',
+    mcpToggle: 'Browse all research actions',
+    mcpCount: '{n} actions',
+    mcpLocal: 'Local',
+    mcpReadOnly: 'Read-only',
     oaHeading: 'Open-access full text',
     citeHeading: 'Copy citation',
     copyAction: 'Copy citation',
@@ -53,6 +71,7 @@ const I18N = {
     licenseFree: 'Free to read',
     toastCopied: 'Citation copied',
     toastSave: 'Opening workbench…',
+    toastReadingCard: 'Opening reading card…',
     toastSettings: 'Settings saved',
     toastBadId: 'Could not read that identifier',
     manualFilled: 'Paper details filled in',
@@ -68,6 +87,14 @@ const I18N = {
     manualApply: '使用该编号',
     saveAction: '存入工作台',
     oaAction: '查找合法 OA 全文',
+    readingCardAction: '阅读卡 → 极阅 iPhone',
+    readingCardHint: '一步完成：打开阅读卡，在极阅 iPhone（iOS 18+）中导入即可。',
+    jiyueInfo: '了解极阅',
+    mcpHeading: 'MCP 支持的科研动作',
+    mcpToggle: '展开全部科研动作',
+    mcpCount: '{n} 个动作',
+    mcpLocal: '本地',
+    mcpReadOnly: '只读',
     oaHeading: '开放获取全文',
     citeHeading: '复制引用',
     copyAction: '复制引用',
@@ -97,6 +124,7 @@ const I18N = {
     licenseFree: '免费阅读',
     toastCopied: '引用已复制',
     toastSave: '正在打开工作台…',
+    toastReadingCard: '正在打开阅读卡…',
     toastSettings: '设置已保存',
     toastBadId: '无法识别该编号',
     manualFilled: '已填充文献信息',
@@ -301,6 +329,7 @@ function syncActions() {
   const canLookup = Boolean(meta && (meta.doi || meta.pmid || meta.title));
   $('save-btn').disabled = !canSave;
   $('oa-btn').disabled = !canLookup || state.oaBusy;
+  $('reading-card-btn').disabled = !canSave;
   $('copy-btn').disabled = !(meta && hasAnything(meta));
 }
 
@@ -347,6 +376,27 @@ function renderTools() {
     label.textContent = tool[state.lang] || tool.en;
     link.append(icon, label);
     grid.append(link);
+  }
+}
+
+function renderMcp() {
+  const list = $('mcp-list');
+  list.textContent = '';
+  $('mcp-count').textContent = t('mcpCount', { n: MCP_RESEARCH_ACTIONS.length });
+  for (const action of MCP_RESEARCH_ACTIONS) {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'mcp-item';
+    link.href = researchActionUrl(action, state.lang);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.title = action.mcp;
+    link.textContent = action[state.lang] || action.en;
+    const scope = document.createElement('span');
+    scope.className = 'mcp-scope';
+    scope.textContent = t(action.scope === 'local' ? 'mcpLocal' : 'mcpReadOnly');
+    li.append(link, scope);
+    list.append(li);
   }
 }
 
@@ -527,6 +577,13 @@ async function onSave() {
   setTimeout(() => window.close(), 150);
 }
 
+async function onReadingCard() {
+  if (!state.meta) return;
+  toast(t('toastReadingCard'));
+  await openTab(buildReadingCardUrl(state.meta, state.lang));
+  setTimeout(() => window.close(), 150);
+}
+
 function parseManual(raw) {
   const value = String(raw || '').trim();
   if (!value) return null;
@@ -686,8 +743,10 @@ async function init() {
   applyTranslations();
   buildFormatRow();
   renderTools();
+  renderMcp();
   $('privacy-link').href = PRIVACY_URL;
   $('support-link').href = SUPPORT_URL;
+  $('jiyue-link').href = JIYUE_INFO_URL;
   $('openalex-key').value = state.settings.openalexKey;
   $('unpaywall-email').value = state.settings.unpaywallEmail;
   renderPaper();
@@ -702,6 +761,7 @@ async function init() {
       renderPaper();
       renderCitation();
       renderTools();
+      renderMcp();
       if (!$('oa-panel').hidden && state.oaPayload) renderOaResults(state.oaPayload);
     });
   });
@@ -714,6 +774,7 @@ async function init() {
   $('manual-form').addEventListener('submit', onManualSubmit);
   $('save-btn').addEventListener('click', onSave);
   $('oa-btn').addEventListener('click', onOpenAccess);
+  $('reading-card-btn').addEventListener('click', onReadingCard);
   $('copy-btn').addEventListener('click', onCopy);
 
   $('save-settings').addEventListener('click', async () => {

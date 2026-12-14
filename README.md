@@ -21,7 +21,23 @@ Works on **Chrome, Microsoft Edge, Brave, Arc, and Firefox (MV3)**.
 | 🔍 **Legal OA lookup** | Queries Europe PMC, OpenAlex, and (optionally) Unpaywall for free full-text links, with a license badge on every result. |
 | 📋 **Citation copy** | One click to copy Vancouver, APA 7, GB/T 7714, BibTeX, or RIS. |
 | 🧰 **Clinical tools** | Screening Workbench, CONSORT 2025, PRISMA 2020, Table 1, RoB 2, Forest Plot, Kaplan–Meier, ROC/DCA. |
+| 📱 **Reading card → JiYue** | Carries the detected paper to the JiYue iPhone workflow in one step (see below). |
+| 🧭 **37 research actions** | A documented catalog of MCP-backed, read-only/local research actions linked to Workbench, reading cards and clinical tools. |
 | ⚙️ **BYOK, local only** | Optional OpenAlex key and Unpaywall email stay in `browser.storage.local`. |
+
+## Reading card → JiYue iPhone (one step)
+
+JiYue is a **separate native iPhone app (iOS 18+)**. The browser extension is
+standalone and is **not bundled inside JiYue**; JiYue is not required to use any
+other feature.
+
+1. Detect a paper, then press **Reading card → JiYue**. The extension opens
+   `…/tools/paper-reading-card/` with the DOI, PMID, title, journal, year, and
+   source URL prefilled (empty fields are omitted), and the card is ready to
+   import in **JiYue for iPhone**.
+
+That link is the single documented handoff step. No account, sign-in, or extra
+permission is needed, and the extension sends no telemetry.
 
 ## Install (development)
 
@@ -66,7 +82,7 @@ manifest.json              Chrome / Edge MV3 manifest
 manifest.firefox.json      Firefox MV3 manifest (gecko id)
 src/lib/extractor.js       Meta-tag / URL / text identifier extraction
 src/lib/citation.js        Vancouver, APA 7, GB/T 7714, BibTeX, RIS
-src/lib/links.js           Workbench deep links + clinical tools
+src/lib/links.js           Workbench / reading card / JiYue links + 37 MCP actions
 src/lib/api.js             Europe PMC, OpenAlex, Unpaywall, Crossref
 src/popup/                 Popup UI (HTML / CSS / ES modules)
 icons/                     Generated PNGs + SVG source
@@ -143,7 +159,18 @@ MIT — see [LICENSE](LICENSE). Privacy details in [PRIVACY.md](PRIVACY.md).
 | 🔍 **合法 OA 检索** | 通过 Europe PMC、OpenAlex（可选 Unpaywall）查找免费全文，并标注许可协议。 |
 | 📋 **复制引用** | 一键复制 Vancouver、APA 7、GB/T 7714、BibTeX 或 RIS。 |
 | 🧰 **临床工具** | 文献筛选工作台、CONSORT 2025、PRISMA 2020、Table 1、RoB 2、森林图、Kaplan–Meier、ROC/DCA。 |
+| 📱 **阅读卡 → 极阅** | 一步将识别的文献带入极阅 iPhone 工作流（见下文）。 |
+| 🧭 **37 项科研动作** | 结构化的 MCP 支持科研动作目录，全部为只读/本地操作，并映射到工作台、阅读卡与临床工具。 |
 | ⚙️ **本地 BYOK** | 可选 OpenAlex Key 与 Unpaywall 邮箱，仅存于 `browser.storage.local`。 |
+
+## 阅读卡 → 极阅 iPhone（一步完成）
+
+极阅是**独立的 iPhone 原生应用（iOS 18+）**。浏览器扩展独立运行，**不随极阅打包**，也未内置于极阅中；不使用极阅时其余功能完全可用。
+
+1. 识别文献后点击「阅读卡 → 极阅 iPhone」。扩展会打开
+   `…/tools/paper-reading-card/`，自动带上 DOI、PMID、标题、期刊、年份与来源链接（空字段自动省略），随后在**极阅 iPhone 应用**中导入该阅读卡即可。
+
+这一步就是文档中的唯一交接步骤：无需账号或登录，也无需额外权限，扩展不发送任何遥测数据。
 
 ## 本地安装
 

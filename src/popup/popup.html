@@ -59,7 +59,14 @@
         <button type="button" id="oa-btn" class="btn secondary">
           <span class="btn-icon">🔍</span><span data-i18n="oaAction">Find legal OA full text</span>
         </button>
+        <button type="button" id="reading-card-btn" class="btn handoff">
+          <span class="btn-icon">📱</span><span data-i18n="readingCardAction">Reading card → JiYue</span>
+        </button>
       </section>
+      <p id="reading-card-hint" class="handoff-hint">
+        <span data-i18n="readingCardHint">One step: open the reading card, then import it in JiYue for iPhone (iOS 18+).</span>
+        <a id="jiyue-link" href="https://global.jikeyan.cn/en/jiyue/" target="_blank" rel="noopener" data-i18n="jiyueInfo">About JiYue</a>
+      </p>
 
       <section id="oa-panel" class="card oa-panel" hidden>
         <div class="card-top">
@@ -85,6 +92,17 @@
       <section class="card">
         <h3 data-i18n="toolsHeading">Clinical research tools</h3>
         <div id="tools-grid" class="tools-grid"></div>
+      </section>
+
+      <section class="card mcp-card">
+        <div class="card-top">
+          <h3 data-i18n="mcpHeading">MCP-backed research actions</h3>
+          <span id="mcp-count" class="badge"></span>
+        </div>
+        <details class="mcp-directory">
+          <summary data-i18n="mcpToggle">Browse all research actions</summary>
+          <ul id="mcp-list" class="mcp-list"></ul>
+        </details>
       </section>
 
       <details class="card settings">
