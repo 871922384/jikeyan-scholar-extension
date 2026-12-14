@@ -446,6 +446,19 @@ test('manifest: Firefox MV3 carries a gecko id and matching version', () => {
   assert.ok(firefoxManifest.name.length <= 45);
   assert.match(firefoxManifest.browser_specific_settings.gecko.id, /@/);
   assert.ok(Number(firefoxManifest.browser_specific_settings.gecko.strict_min_version.split('.')[0]) >= 128);
+  assert.deepEqual(
+    firefoxManifest.browser_specific_settings.gecko.data_collection_permissions.required,
+    ['none'],
+    'AMO requires an explicit data_collection_permissions declaration'
+  );
+  assert.ok(
+    Number(firefoxManifest.browser_specific_settings.gecko.strict_min_version.split('.')[0]) >= 140,
+    'data_collection_permissions is only understood by Firefox 140+'
+  );
+  assert.ok(
+    Number(firefoxManifest.browser_specific_settings.gecko_android.strict_min_version.split('.')[0]) >= 142,
+    'data_collection_permissions is only understood by Firefox for Android 142+'
+  );
   assert.deepEqual(firefoxManifest.permissions, ['activeTab', 'storage']);
   assert.equal(firefoxManifest.host_permissions, undefined);
 });
